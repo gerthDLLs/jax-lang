@@ -59,7 +59,7 @@ public final class Jaxc {
                 case "--add": return adicionar(args);
                 case "--remove": exigirArgs(args, 2, "jaxc --remove <nome>"); return remover(args[1]);
                 case "--list": listar(); return 0;
-                case "--version": System.out.println("jaxc 2.0.0 — motor jax (c-like, minusculas, cache de ast)"); return 0;
+                case "--version": System.out.println("jaxc 2.0.1 — motor jax (c-like, minusculas, cache de ast)"); return 0;
                 default:
                     String alvo = args[0];
                     if (alvo.endsWith(".jax") || Files.isRegularFile(resolverArquivo(alvo))) {

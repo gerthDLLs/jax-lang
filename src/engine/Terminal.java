@@ -19,6 +19,7 @@ public final class Terminal {
     }
 
     public static void preparar() {
+        if (WebTerm.ativo()) return;
         try {
             ProcessBuilder captura = new ProcessBuilder("stty", "-g");
             captura.redirectInput(ProcessBuilder.Redirect.INHERIT);
@@ -46,17 +47,24 @@ public final class Terminal {
     }
 
     public static void entrarTelaAlternativa() {
-        System.out.print("\033[?1049h\033[?25l\033[2J"); // alt screen + esconde cursor + limpa
-        System.out.flush();
+        WebTerm.emit("\033[?1049h\033[?25l\033[2J"); // alt screen + esconde cursor + limpa
+        WebTerm.flush();
     }
 
     public static void sairTelaAlternativa() {
-        System.out.print("\033[0m\033[?25h\033[?1049l"); // mostra cursor + restaura tela
-        System.out.flush();
+        WebTerm.emit("\033[0m\033[?25h\033[?1049l"); // mostra cursor + restaura tela
+        WebTerm.flush();
     }
 
     /** Leitura bloqueante de uma tecla (usada pelo jogo principal). */
     public static int lerTecla() throws IOException {
+        if (WebTerm.ativo()) {
+            while (true) {
+                Integer k = WebTerm.lerTecla();
+                if (k != null) return k;
+                try { Thread.sleep(30); } catch (InterruptedException e) { Thread.currentThread().interrupt(); return 0; }
+            }
+        }
         int b = System.in.read();
         if (b == 27) {
             int b1 = lerByteComTimeout(System.in, 30);
@@ -72,6 +80,7 @@ public final class Terminal {
      * Usada pela função KEY() da linguagem JAX em laços de jogo em tempo real.
      */
     public static Integer lerTeclaAgora() {
+        if (WebTerm.ativo()) return WebTerm.lerTecla();
         try {
             InputStream in = System.in;
             if (in.available() <= 0) return null;

@@ -18,8 +18,8 @@ repositório. Para publicar:
 1. Crie a tag e faça push:
 
    ```sh
-   git tag v2.0.0
-   git push origin v2.0.0
+   git tag v2.0.1
+   git push origin v2.0.1
    ```
 
 2. O workflow compila e anexa à release:
@@ -33,6 +33,6 @@ repositório. Para publicar:
 
 ```sh
 sudo apt-get install -y wixl zstd dpkg-dev
-bash packaging/build-release.sh 2.0.0
+bash packaging/build-release.sh 2.0.1
 ls dist/
 ```

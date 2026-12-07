@@ -128,12 +128,29 @@ install.sh            reinstala o jaxc no PATH
 game/                 jogo Snake em jax + ganemanifest.yaml
 my_modules/           biblioteca de exemplo (nada.api.jax, src/nada.java)
 examples/             olamundo.jax, tesouro.jax, nativedemo/
-src/engine/           Terminal, Tela 20x20, Pixel
+src/engine/           Terminal, Tela 20x20, Pixel, WebTerm
 src/jax/              Lexer, Parser, Ast, AstCache, Interpreter, MiniYaml, Registry, Jaxc
-docs/                 JAX.md, MANIFEST.md, DIAGNOSTICO.md
+docs/                 JAX.md, MANIFEST.md, DIAGNOSTICO.md, WEBTERM.md
 ```
 
-Requisitos: Java 17+ (testado em OpenJDK 21), terminal UTF-8 ~40x24.
+## Terminal no navegador (função secreta)
+
+Existe um builtin secreto: `webterm([porta])`. Ele sobe um servidor HTTP
+local embutido (nenhuma dependência além do JDK) e espelha o terminal do
+jogo numa página preta com [xterm.js](https://xtermjs.org):
+
+```jax
+main() {
+    webterm(8123);          // abre http://localhost:8123/
+    // ... resto do jogo igual ...
+}
+```
+
+Detalhes em [docs/WEBTERM.md](docs/WEBTERM.md).
+
+## Requisitos
+
+Java 17+ (testado em OpenJDK 21), terminal UTF-8 ~40x24.
 Cache/registro: `~/.jax/cache`, `~/.jax/build`, `~/.jax/registry`.
 
 `install.sh` reinstala o comando após extrair o zip em outro lugar.

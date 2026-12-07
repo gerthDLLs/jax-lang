@@ -11,6 +11,7 @@ import java.util.Set;
 
 import engine.Pixel;
 import engine.Terminal;
+import engine.WebTerm;
 
 /** Interpretador da JAX v2. Árvore em cache +.execução na JVM. */
 final class Interpreter {
@@ -58,7 +59,7 @@ final class Interpreter {
 
     private static final Set<String> BUILTINS = Set.of(
             "cls", "set", "draw", "text", "hud", "key", "wait",
-            "random", "len", "abs", "min", "max");
+            "random", "len", "abs", "min", "max", "webterm");
 
     private static final class SinalRetorno extends RuntimeException {
         final Object valor;
@@ -557,6 +558,14 @@ final class Interpreter {
             case "abs" -> { aridade(args, 1, "abs(n)", linha); return Math.abs(asLong(args.get(0), linha)); }
             case "min" -> { aridade(args, 2, "min(a, b)", linha); return Math.min(asLong(args.get(0), linha), asLong(args.get(1), linha)); }
             case "max" -> { aridade(args, 2, "max(a, b)", linha); return Math.max(asLong(args.get(0), linha), asLong(args.get(1), linha)); }
+            case "webterm" -> {
+                if (args.size() > 1) throw new JaxException("webterm([porta])", linha);
+                int porta = args.isEmpty() ? 8123 : (int) asLong(args.get(0), linha);
+                if (porta < 1 || porta > 65535) throw new JaxException("webterm: porta inválida: " + porta, linha);
+                try { WebTerm.iniciar(porta); }
+                catch (java.io.IOException e) { throw new JaxException("webterm: " + e.getMessage(), linha); }
+                return (long) WebTerm.porta();
+            }
             default -> throw new JaxException("builtin desconhecido: " + nome, linha);
         }
         return null;

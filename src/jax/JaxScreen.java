@@ -3,6 +3,7 @@ package jax;
 import engine.Pixel;
 import engine.Tela;
 import engine.Terminal;
+import engine.WebTerm;
 
 /** Tela 20x20 usada pelos programas JAX: grade + HUD de 3 linhas. */
 final class JaxScreen {
@@ -38,7 +39,7 @@ final class JaxScreen {
             Tela.hudLinha(i, hud[i] == null ? "" : hud[i]);
         }
         Tela.limparAbaixo();
-        System.out.flush();
+        WebTerm.flush();
     }
 
     boolean altAtiva() {

@@ -64,16 +64,16 @@ public final class Tela {
             sb.append("\033[38;5;").append(o.fg()).append('m').append(o.texto()).append("\033[0m");
         }
         overlays.clear();
-        System.out.print(sb);
+        WebTerm.emit(sb.toString());
     }
 
     /** Escreve uma linha da HUD (logo abaixo da grade de 20 linhas). */
     public static void hudLinha(int linha, String conteudo) {
-        System.out.print("\033[" + (ALTURA + 1 + linha) + ";1H\033[K" + conteudo);
+        WebTerm.emit("\033[" + (ALTURA + 1 + linha) + ";1H\033[K" + conteudo);
     }
 
     /** Apaga tudo abaixo da área da HUD. */
     public static void limparAbaixo() {
-        System.out.print("\033[" + (ALTURA + 4) + ";1H\033[J");
+        WebTerm.emit("\033[" + (ALTURA + 4) + ";1H\033[J");
     }
 }

@@ -201,6 +201,7 @@ A tela tem 20x20 pixels; cada pixel ocupa 2 colunas no terminal. A HUD tem
 | `random(n)` / `random(a, b)` | inteiro em `[0,n)` / `[a,b)` |
 | `len(s)` | comprimento de string ou tamanho de array |
 | `abs`, `min`, `max` | matemática |
+| `webterm([porta])` | (secreto) abre o terminal no navegador — ver [WEBTERM.md](WEBTERM.md) |
 
 Constantes de tecla: `key_none`, `key_up`, `key_down`, `key_left`, `key_right`,
 `key_enter`, `key_space`. Letras chegam como código ASCII (`q` = 113, `Q` = 81).

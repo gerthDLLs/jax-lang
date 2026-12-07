@@ -1,0 +1,23 @@
+// navegador.jax — mova o @ com as setas pelo navegador (webterm)
+pixel fundo ' ' 232 232;
+pixel ponto '@' 226 88;
+
+var px : int = 10;
+var py : int = 10;
+
+main() {
+    webterm(8123);
+    while (true) {
+        var k : int = key();
+        if (k == key_up && py > 0) { py--; }
+        if (k == key_down && py < 19) { py++; }
+        if (k == key_left && px > 0) { px--; }
+        if (k == key_right && px < 19) { px++; }
+        if (k == 113 || k == 81) { exit; }
+        cls(fundo);
+        set(px, py, ponto);
+        hud(0, "wasd/setas movem · q sai");
+        draw();
+        wait(40);
+    }
+}
