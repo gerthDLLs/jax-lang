@@ -1,0 +1,22 @@
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Product Id="*" Name="jaxc" Language="1033" Version="@VERSION@" Manufacturer="cl0udly" UpgradeCode="{@UPGRADE_GUID@}">
+    <Package InstallerVersion="500" Compressed="yes" InstallScope="perMachine" />
+    <MajorUpgrade DowngradeErrorMessage="A newer version of jaxc is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+    <Feature Id="MainFeature" Title="jaxc" Description="JAX interpreter for terminal 2D games" Level="1">
+      <ComponentRef Id="JaxcFiles" />
+    </Feature>
+  </Product>
+  <Fragment>
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="ProgramFiles64Folder">
+        <Directory Id="INSTALLFOLDER" Name="jaxc">
+          <Component Id="JaxcFiles" Guid="{@COMPONENT_GUID@}">
+            <File Id="jaxcjar" Name="jaxc.jar" Source="jaxc.jar" KeyPath="yes" />
+            <File Id="jaxccmd" Name="jaxc.cmd" Source="jaxc.cmd" />
+          </Component>
+        </Directory>
+      </Directory>
+    </Directory>
+  </Fragment>
+</Wix>

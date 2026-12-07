@@ -1,0 +1,14 @@
+Package: jaxc
+Version: @VERSION@
+Architecture: amd64
+Maintainer: cl0udly <cl0udly@localhost>
+Depends: default-jre-headless | openjdk-21-jre-headless | openjdk-17-jre-headless
+Section: interpreters
+Priority: optional
+Description: JAX — compilador/interpretador para jogos 2D no terminal
+ Linguagem C-like (toda em minusculas) para jogos 2D no terminal,
+ com grade 20x20, pixels com caractere + cores 256, diagnosticos
+ com cores e cache de AST.
+ .
+ Este pacote instala o executavel jaxc e o jar em /usr/share/jaxc.
+ Uso: jaxc arquivo.jax | jaxc --check arquivo.jax | jaxc --version
