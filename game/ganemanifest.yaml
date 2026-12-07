@@ -1,0 +1,6 @@
+# Manifesto do jogo principal
+name: game
+version: 2.0.0
+package: false
+main: main.jax
+uses: []

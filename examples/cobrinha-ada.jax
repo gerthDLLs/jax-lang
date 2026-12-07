@@ -1,0 +1,151 @@
+pixel fundo  ' ' 232 232;
+pixel borda  '#' 245 237;
+pixel cabeca '@' 16 226;
+pixel corpo  'o' 16 83;
+pixel comida '*' 196 232;
+
+var x : int[256];
+var y : int[256];
+var n : int = 4;
+var dx : int = 1;
+var dy : int = 0;
+var fx : int = 12;
+var fy : int = 8;
+var pts : int = 0;
+var recorde : int = 0;
+var vivo : bool = true;
+
+procedure reiniciar()
+    x[0] = 8;  y[0] = 10;
+    x[1] = 7;  y[1] = 10;
+    x[2] = 6;  y[2] = 10;
+    x[3] = 5;  y[3] = 10;
+    n = 4;
+    dx = 1;
+    dy = 0;
+    fx = 12;
+    fy = 8;
+    pts = 0;
+    vivo = true;
+end procedure reiniciar
+
+procedure gerarcomida()
+    var livre : bool = false;
+    var tentativas : int = 0;
+    var i : int = 0;
+    while (!livre && tentativas < 200)
+        fx = random(1, 19);
+        fy = random(1, 19);
+        livre = true;
+        i = 0;
+        while (i < n)
+            if (x[i] == fx && y[i] == fy)
+                livre = false;
+            end if
+            i++;
+        end while
+        tentativas++;
+    end while
+end procedure gerarcomida
+
+procedure pintar()
+    cls(fundo);
+    for (var i : int = 0; i < 20; i++)
+        set(i, 0, borda);
+        set(i, 19, borda);
+        set(0, i, borda);
+        set(19, i, borda);
+    end for
+    set(fx, fy, comida);
+    var i : int = n - 1;
+    while (i >= 0)
+        set(x[i], y[i], corpo);
+        i--;
+    end while
+    set(x[0], y[0], cabeca);
+    hud(0, "pontos: " + pts + "   tamanho: " + n + "   recorde: " + recorde);
+    hud(1, "wasd/setas movem · sem ré · q sai · enter recomeça");
+    hud(2, "");
+    draw();
+end procedure pintar
+
+main()
+    reiniciar();
+    do
+        while (vivo)
+            var k : int = key();
+            if (k == key_up && dy != 1)
+                dx = 0;
+                dy = -1;
+            end if
+            if (k == key_down && dy != -1)
+                dx = 0;
+                dy = 1;
+            end if
+            if (k == key_left && dx != 1)
+                dx = -1;
+                dy = 0;
+            end if
+            if (k == key_right && dx != -1)
+                dx = 1;
+                dy = 0;
+            end if
+            if (k == 113 || k == 81)
+                exit;
+            end if
+
+            var comeu : bool = (x[0] + dx == fx && y[0] + dy == fy);
+            var i : int = n - 1;
+            while (i > 0)
+                x[i] = x[i - 1];
+                y[i] = y[i - 1];
+                i--;
+            end while
+            x[0] += dx;
+            y[0] += dy;
+
+            if (comeu && n < 256)
+                x[n] = x[n - 1];
+                y[n] = y[n - 1];
+                n++;
+                pts += 10;
+                gerarcomida();
+            end if
+
+            if (x[0] < 1 || x[0] > 18 || y[0] < 1 || y[0] > 18)
+                vivo = false;
+            end if
+            i = 1;
+            while (i < n && vivo)
+                if (x[i] == x[0] && y[i] == y[0])
+                    vivo = false;
+                end if
+                i++;
+            end while
+            pintar();
+            wait(max(40, 120 - (n - 4) * 4));
+        end while
+
+        if (pts > recorde)
+            recorde = pts;
+        end if
+        cls(fundo);
+        text(5, 7, "fim de jogo", 196);
+        text(4, 10, "pontos: " + pts, 220);
+        text(4, 12, "recorde: " + recorde, 46);
+        text(2, 16, "enter = de novo   q = sair", 244);
+        draw();
+
+        do
+            var k2 : int = key();
+            if (k2 == key_enter)
+                break;
+            end if
+            if (k2 == 113 || k2 == 81)
+                exit;
+            end if
+            wait(40);
+        end do while (true);
+        reiniciar();
+    end do while (true);
+end main

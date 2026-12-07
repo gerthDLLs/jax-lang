@@ -1,0 +1,78 @@
+// olamundo.jax — tour da sintaxe jax v2 (c-like, minúscula)
+// rode com: jaxc examples/olamundo.jax
+
+var pontos : int = 0;
+
+function fatorial(n : int) -> int {
+    if (n <= 1) {
+        return 1;
+    }
+    return n * fatorial(n - 1);
+}
+
+function classifica(n : int) -> string {
+    switch (true) {
+        case n < 0: {
+            return "negativo";
+        }
+        case n == 0: {
+            return "zero";
+        }
+        default: {
+            return "positivo";
+        }
+    }
+    return "?";
+}
+
+procedure saudacao(nome : string) {
+    print("olá, " + nome + "!");
+}
+
+main() {
+    print("== jax diz olá ==");
+    saudacao("mundo");
+    print("1 + 2 * 3 = " + (1 + 2 * 3));
+    print("fatorial(5) = " + fatorial(5));
+    print("classifica(-7) = " + classifica(-7));
+    print("classifica(0) = " + classifica(0));
+    print("classifica(42) = " + classifica(42));
+
+    // for com escopo próprio
+    for (var i : int = 0; i < 3; i++) {
+        pontos += 10;
+    }
+    print("pontos após for: " + pontos);
+
+    // while
+    var n : int = 1;
+    while (n < 100) {
+        n *= 2;
+    }
+    print("potência de 2 > 100: " + n);
+
+    // do...while + break/continue
+    var i : int = 0;
+    var soma : int = 0;
+    do {
+        i++;
+        if (i == 3) { continue; }
+        if (i > 6) { break; }
+        soma += i;
+    } while (true);
+    print("soma (pulando 3): " + soma);
+
+    // arrays e switch
+    var v : int[5];
+    for (var j : int = 0; j < 5; j++) {
+        v[j] = j * j;
+    }
+    print("v[4] = " + v[4] + " · len = " + len(v));
+    switch (v[4]) {
+        case 16: { print("case 16!"); break; }
+        default: { print("default"); break; }
+    }
+
+    print("lógica: " + (true && !false) + " / " + (false || true));
+    exit;
+}

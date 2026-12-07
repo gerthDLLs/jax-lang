@@ -1,0 +1,7 @@
+# Demonstração de biblioteca nativa
+name: nativedemo
+version: 1.0.0
+package: false
+main: main.jax
+uses:
+  - nada

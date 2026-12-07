@@ -1,0 +1,93 @@
+// tesouro.jax — colete tesouros desviando do slime (jax v2)
+// rode com: jaxc examples/tesouro.jax
+
+pixel fundo   ' ' 232 232;
+pixel parede  '▒' 245 237;
+pixel jogador '@' 16 226;
+pixel tesouro '$' 16 220;
+pixel monstro '&' 16 83;
+
+var px : int = 10;
+var py : int = 10;
+var dx : int = 0;
+var dy : int = 1;
+var tx : int = 5;
+var ty : int = 5;
+var mx : int = 15;
+var my : int = 5;
+var tesouros : int = 0;
+var vidas : int = 3;
+var pontos : int = 0;
+var invulneravel : int = 0;
+var tick : int = 0;
+var rodando : bool = true;
+
+procedure desenhar() {
+    cls(fundo);
+    for (var i : int = 0; i < 20; i++) {
+        set(i, 0, parede);
+        set(i, 19, parede);
+        set(0, i, parede);
+        set(19, i, parede);
+    }
+    set(tx, ty, tesouro);
+    set(mx, my, monstro);
+    set(px, py, jogador);
+    hud(0, "vidas: " + vidas + "   tesouros: " + tesouros + "/5   pontos: " + pontos);
+    hud(1, "wasd/setas movem · colete 5 tesouros e desvie do slime");
+    draw();
+}
+
+procedure moverslime() {
+    if (mx < px) { mx++; } else if (mx > px) { mx--; }
+    if (my < py) { my++; } else if (my > py) { my--; }
+}
+
+procedure novotesouro() {
+    do {
+        tx = random(1, 19);
+        ty = random(1, 19);
+    } while ((tx == px && ty == py) || (tx == mx && ty == my));
+}
+
+main() {
+    while (rodando) {
+        var tecla : int = key();
+        if (tecla == key_up) { dx = 0; dy = -1; }
+        else if (tecla == key_down) { dx = 0; dy = 1; }
+        else if (tecla == key_left) { dx = -1; dy = 0; }
+        else if (tecla == key_right) { dx = 1; dy = 0; }
+        else if (tecla == key_space) { dx = 0; dy = 0; }
+
+        px += dx;
+        py += dy;
+        if (px < 1) { px = 1; }
+        if (px > 18) { px = 18; }
+        if (py < 1) { py = 1; }
+        if (py > 18) { py = 18; }
+
+        if (tick % 2 == 0) { moverslime(); }
+        tick++;
+
+        if (px == tx && py == ty) {
+            tesouros++;
+            pontos += 100;
+            if (tesouros >= 5) { rodando = false; }
+            else { novotesouro(); }
+        }
+        if (px == mx && py == my && invulneravel == 0) {
+            vidas--;
+            invulneravel = 12;
+            if (vidas <= 0) { rodando = false; }
+        }
+        if (invulneravel > 0) { invulneravel--; }
+        desenhar();
+        wait(110);
+    }
+    cls(fundo);
+    if (vidas > 0) { text(7, 8, "vitória!", 46); }
+    else { text(6, 8, "fim de jogo", 196); }
+    text(7, 11, "pontos: " + pontos, 220);
+    draw();
+    wait(2500);
+}

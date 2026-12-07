@@ -1,0 +1,131 @@
+// cobrinha clássica — jax v2, sintaxe c-like, tudo em minúsculas
+// rode com: jaxc game
+
+pixel fundo  ' ' 232 232;
+pixel parede '▒' 245 237;
+pixel cabeca '@' 16 226;
+pixel corpo  'o' 16 83;
+pixel comida '*' 196 232;
+
+var cx : int[512];       // x do corpo (0 = cabeça)
+var cy : int[512];
+var tam : int = 3;
+var dirx : int = 1;
+var diry : int = 0;
+var comidax : int = 15;
+var comiday : int = 5;
+var pontos : int = 0;
+var rodando : bool = true;
+
+procedure resetar() {
+    cx[0] = 10; cy[0] = 10;
+    cx[1] = 9;  cy[1] = 10;
+    cx[2] = 8;  cy[2] = 10;
+    tam = 3;
+    dirx = 1; diry = 0;
+    pontos = 0;
+    rodando = true;
+}
+
+procedure novacomida() {
+    var nx : int;
+    var ny : int;
+    var livre : bool;
+    var i : int;
+    do {
+        nx = random(1, 19);
+        ny = random(1, 19);
+        livre = true;
+        i = 0;
+        while (i < tam) {
+            if (cx[i] == nx && cy[i] == ny) { livre = false; }
+            i++;
+        }
+    } while (!livre);
+    comidax = nx;
+    comiday = ny;
+}
+
+procedure desenhar() {
+    cls(fundo);
+    for (var i : int = 0; i < 20; i++) {
+        set(i, 0, parede);
+        set(i, 19, parede);
+        set(0, i, parede);
+        set(19, i, parede);
+    }
+    set(comidax, comiday, comida);
+    for (var i : int = 0; i < tam; i++) {
+        set(cx[i], cy[i], corpo);
+    }
+    set(cx[0], cy[0], cabeca);
+    hud(0, "pontos: " + pontos + "   tamanho: " + tam);
+    hud(1, "wasd/setas movem · sem ré");
+    draw();
+}
+
+main() {
+    resetar();
+    var melhor : int = 0;
+    do {
+        while (rodando) {
+            var tecla : int = key();
+            if (tecla == key_up    && diry != 1)  { dirx = 0;  diry = -1; }
+            if (tecla == key_down  && diry != -1) { dirx = 0;  diry = 1;  }
+            if (tecla == key_left  && dirx != 1)  { dirx = -1; diry = 0;  }
+            if (tecla == key_right && dirx != -1) { dirx = 1;  diry = 0;  }
+
+            var comeu : bool = (cx[0] + dirx == comidax && cy[0] + diry == comiday);
+            var i : int;
+            if (comeu && tam < 512) {
+                i = tam;
+                while (i > 0) {
+                    cx[i] = cx[i - 1];
+                    cy[i] = cy[i - 1];
+                    i--;
+                }
+                tam++;
+                pontos += 10;
+            } else {
+                i = tam - 1;
+                while (i > 0) {
+                    cx[i] = cx[i - 1];
+                    cy[i] = cy[i - 1];
+                    i--;
+                }
+            }
+
+            cx[0] += dirx;
+            cy[0] += diry;
+
+            if (cx[0] < 1 || cx[0] > 18 || cy[0] < 1 || cy[0] > 18) {
+                rodando = false;
+            }
+            i = 1;
+            while (i < tam && rodando) {
+                if (cx[i] == cx[0] && cy[i] == cy[0]) { rodando = false; }
+                i++;
+            }
+            if (comeu && rodando) { novacomida(); }
+            desenhar();
+            wait(max(45, 110 - (tam - 3) * 5));
+        }
+
+        if (pontos > melhor) { melhor = pontos; }
+        cls(fundo);
+        text(4, 7, "fim de jogo", 196);
+        text(3, 10, "pontos: " + pontos, 220);
+        text(3, 11, "tamanho: " + tam, 252);
+        text(3, 13, "recorde: " + melhor, 46);
+        text(3, 16, "enter = de novo   q = sair", 244);
+        draw();
+
+        do {
+            var k : int = key();
+            if (k == key_enter) { break; }
+            if (k == 113 || k == 81) { exit; }
+            wait(50);
+        } while (true);
+        resetar();
+    } while (true);
+}

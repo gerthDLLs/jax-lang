@@ -1,0 +1,12 @@
+// nativedemo — programa jax v2 usando uma biblioteca nativa
+// as funções vêm de nada.api.jax → nada.class
+
+main() {
+    print("=== teste da biblioteca nativa ===");
+    print("soma(2, 3) = " + soma(2, 3));
+    print("maiusculas('jax') = " + maiusculas("jax"));
+    print("relogio (ms) = " + agoramillis());
+    print("");
+    print("tudo isso veio de nada.class via reflexao!");
+    exit;
+}

@@ -1,36 +1,139 @@
-# JAX — release kit
+# jax — linguagem + motor de jogos para terminal
 
-Distribui o `jaxc` via GitHub Releases com um único push de tag.
+**jax** é uma linguagem interpretada para jogos 2D no terminal (grade 20x20,
+pixels com caractere, cor do caractere e cor de fundo). Toda a sintaxe é
+**minúscula** e segue o estilo **C**: `{}` para blocos, `;` para instruções,
+`if (...)`, `while`, `for`, `switch`, `&&`, `||`, `!`.
 
-## O que está aqui
+Você escreve o jogo em `.jax` e roda com **um comando**: `jaxc` (instalado no
+PATH). O projeto contém só o **engine** (Java) e os **jogos em jax**.
 
-- `.github/workflows/release.yml` — no push de uma tag `v*`, faz build no
-  ubuntu-latest e publica a release com todos os artefatos.
-- `packaging/build-release.sh` — gera todos os artefatos localmente.
-- `packaging/debian/` — metadados do `.deb` (control, copyright).
-- `packaging/msi/jaxc.wxs` — fonte do instalador Windows (wixl).
-
-## Uso
-
-1. Copie `.github/` e `packaging/` para a raiz do repositório `dungeon20`.
-2. Faça commit e crie a tag:
-
-   ```sh
-   git tag v2.0.0
-   git push origin v2.0.0
-   ```
-
-3. O workflow compila e anexa à release:
-   - `genéric.jar` (jar universal, Java 17+)
-   - `win_64.jar` / `deb_ubuntu_64.jar` / `zst_arch.jar` (mesmo jar + marcador `platform.txt`)
-   - `debian.deb` (Debian/Ubuntu, instala `/usr/bin/jaxc` + `/usr/share/jaxc/jaxc.jar`)
-   - `arch.tar.zst` (pacote Arch `jaxc`, `arch = any`)
-   - `win.msi` (instalador 64 bits para Windows, instala em `C:\Program Files\jaxc\`)
-
-## Testar localmente
+## Início rápido
 
 ```sh
-sudo apt-get install -y wixl zstd dpkg-dev
-bash packaging/build-release.sh 2.0.0
-ls dist/
+jaxc --apply local://dungeon20/game as game   # registra e roda o jogo
+jaxc game                                     # rodadas seguintes
+jaxc examples/olamundo.jax                    # arquivo solto
+jaxc --check game/main.jax                   # só sintaxe
 ```
+
+Controles do Snake: setas/WASD movem (sem ré), ENTER recomeça, Q sai.
+Colete `*` para crescer; parede ou rabo = fim de jogo.
+
+## Sintaxe em 30 segundos
+
+```jax
+// tudo minúsculo; blocos com chaves
+pixel fundo   ' ' 232 232;
+pixel heroi   '@' 16 226;
+
+class slime {
+    var vida : int = 10;
+    procedure init(hp : int) { vida = hp; }
+    function vivo() -> bool { return vida > 0; }
+}
+
+var pontos : int = 0;
+
+function dobro(n : int) -> int {
+    return n * 2;
+}
+
+main() {
+    var s : slime = new slime(30);
+    cls(fundo);
+    set(5, 5, heroi);
+    hud(0, "pontos: " + pontos + " · " + s.vivo());
+    draw();
+
+    for (var i : int = 0; i < 3; i++) {
+        pontos += dobro(i);
+    }
+    if (s.vivo() && pontos > 0) {
+        print("ok!");
+    } else {
+        print("repare...");
+    }
+    exit;
+}
+```
+
+- `int`, `string`, `bool` e nomes de classe; arrays: `int[20]`
+- `if/else`, `while`, `for`, `do...while`, `switch { case ...: default: }`,
+  `break`, `continue`, `return`, `print`, `exit`
+- operadores: `=`, `==`, `!=`, `<`, `<=`, `>`, `>=`, `+ - * / %`, `&& || !`,
+  `+= -= *= /=`, `++ --`
+- herança cultural: C#/Java dão `{}`, `;` e `->`; Ada dá `var nome : tipo`,
+  arrays tipados e rigor; COBOL deixa só a ideia de "programa declarado" —
+  sem palavras em caixa alta
+
+Especificação completa: [docs/JAX.md](docs/JAX.md).
+
+## Diagnósticos (XML → ANSI 256)
+
+Erros do parser e da VM viram uma árvore XML semântica; o renderizador a
+transforma em terminal com 256 cores, setas `^^^`, notas e dicas:
+
+```sh
+jaxc arquivo-com-erro.jax                            # ANSI 256
+jaxc --diagnostico=xml arquivo-com-erro.jax          # XML cru
+jaxc --demo-diagnostico                              # exemplo FATAL_PANIC
+NO_COLOR=1 jaxc arquivo-com-erro.jax                 # sem cores
+```
+
+Detalhes em [docs/DIAGNOSTICO.md](docs/DIAGNOSTICO.md).
+
+## Performance e cache
+
+O engine é compilado uma vez. Cada `.jax` é transformado em AST e **guardado
+em cache** em `~/.jax/cache`, com hash SHA-256 do fonte (`jaxc --check` mostra
+`cache hit`). Na execução seguinte a árvore volta direto para a JVM sem
+re-lexar/re-parsear; funções nativas rodam como métodos Java normais.
+Use `jaxc --check arquivo.jax` para ver o cache em ação.
+
+## Bibliotecas nativas
+
+Pasta `my_modules/` com `ganemanifest.yaml` (`package: true`), `nada.api.jax`
+e `src/nada.java`:
+
+```jax
+// nada.api.jax
+native function soma(a : int, b : int) -> int;
+native function maiusculas(texto : string) -> string;
+```
+
+```java
+// src/nada.java
+public final class nada {
+    public static long soma(long a, long b) { return a + b; }
+    public static String maiusculas(String s) { return s.toUpperCase(); }
+}
+```
+
+```sh
+jaxc --apply local://dungeon20/my_modules as my_modules  # registra
+jaxc --add my_modules in game                            # vincula ao projeto
+jaxc game                                                # roda com a lib
+```
+
+Sem JNI e sem dependências externas: `javac` + reflexão Java. Exemplo pronto
+em `examples/nativedemo/` (`jaxc --apply local://dungeon20/examples/nativedemo
+as demo` e `jaxc demo`). Detalhes: [docs/MANIFEST.md](docs/MANIFEST.md).
+
+## Estrutura
+
+```
+jaxc                  comando no PATH (compila o motor se necessário)
+install.sh            reinstala o jaxc no PATH
+game/                 jogo Snake em jax + ganemanifest.yaml
+my_modules/           biblioteca de exemplo (nada.api.jax, src/nada.java)
+examples/             olamundo.jax, tesouro.jax, nativedemo/
+src/engine/           Terminal, Tela 20x20, Pixel
+src/jax/              Lexer, Parser, Ast, AstCache, Interpreter, MiniYaml, Registry, Jaxc
+docs/                 JAX.md, MANIFEST.md, DIAGNOSTICO.md
+```
+
+Requisitos: Java 17+ (testado em OpenJDK 21), terminal UTF-8 ~40x24.
+Cache/registro: `~/.jax/cache`, `~/.jax/build`, `~/.jax/registry`.
+
+`install.sh` reinstala o comando após extrair o zip em outro lugar.

@@ -1,0 +1,11 @@
+// nada.api.jax — módulo da biblioteca 'nada' (jax v2)
+// cada NATIVE é ligado pelo jaxc a um método estático de nada.class
+
+// soma(a, b) em nada.java
+native function soma(a : int, b : int) -> int;
+
+// maiusculas(texto) em nada.java
+native function maiusculas(texto : string) -> string;
+
+// agoramillis() em nada.java
+native function agoramillis() -> int;

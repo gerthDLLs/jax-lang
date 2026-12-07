@@ -44,6 +44,36 @@ main() {
 }
 ```
 
+## Fechamento nomeado (estilo ada)
+
+Todo bloco pode ser fechado com `end <tipo> [nome] [id n]` em vez de `}`.
+Em classes, nome e id precisam coincidir com a abertura; nos demais blocos
+use `end if`, `end while`, `end for`, `end do`, `end switch`,
+`end function <nome>`, `end procedure <nome>` ou `end main`.
+
+```jax
+class armadura id 0
+    var durabilidade : init = 50;
+    procedure init(v : int)
+        durabilidade = v;
+    end procedure init
+    function vivo() -> bool
+        return durabilidade > 0;
+    end function vivo
+end class armadura id 0
+
+main()
+    var a : armadura = new armadura(30);
+    if (a.vivo())
+        print("viva");
+    else
+        print("morta");
+    end if
+end main
+```
+
+Os dois estilos (`{}` e `end ...`) podem ser misturados no mesmo programa.
+
 ## Tipos e declarações
 
 | Tipo | Valor padrão | Observação |

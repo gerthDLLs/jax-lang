@@ -1,0 +1,15 @@
+#!/bin/sh
+# jaxc — compila o motor quando necessário e executa o comando JAX.
+set -e
+
+ALVO=$(readlink -f "$0" 2>/dev/null || echo "$0")
+JAXC_HOME=$(CDPATH= cd -- "$(dirname -- "$ALVO")" && pwd)
+STAMP="$JAXC_HOME/build/.stamp-jaxc"
+
+if [ ! -f "$STAMP" ] || [ -n "$(find "$JAXC_HOME/src" -name '*.java' -newer "$STAMP" -print -quit 2>/dev/null)" ]; then
+    mkdir -p "$JAXC_HOME/build"
+    (cd "$JAXC_HOME" && find src -name '*.java' -print | sort | xargs javac -encoding UTF-8 -d build)
+    touch "$STAMP"
+fi
+
+exec java -Dfile.encoding=UTF-8 -Djaxc.home="$JAXC_HOME" -cp "$JAXC_HOME/build" jax.Jaxc "$@"

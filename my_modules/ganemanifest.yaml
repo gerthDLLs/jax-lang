@@ -1,0 +1,8 @@
+# Manifesto de biblioteca: package: true
+name: nada
+version: 1.0.0
+package: true
+api: nada.api.jax
+class: nada
+sources: src
+uses: []
